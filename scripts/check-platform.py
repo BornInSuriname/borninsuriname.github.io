@@ -1,0 +1,50 @@
+import os, subprocess, time, urllib.request, json
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+base='http://127.0.0.1:8768'
+routes=['/','/over-mij/','/fromu/','/mifamiribuku/','/familiekring/','/maatschappij/','/contact/']
+srv=subprocess.Popen(['python3','-m','http.server','8768','--bind','127.0.0.1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+try:
+ for _ in range(30):
+  try: urllib.request.urlopen(base,timeout=.2).close();break
+  except OSError: time.sleep(.1)
+ rows=[]
+ with sync_playwright() as pw:
+  br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+  for viewport in (360,768,1440):
+   context=br.new_context(viewport={'width':viewport,'height':900})
+   for p in routes:
+    page=context.new_page(); outbound=[]; failures=[]; errors=[]
+    page.on('request',lambda r: outbound.append(r.url) if not r.url.startswith(base) else None)
+    page.on('response', lambda r: failures.append(r.url) if r.status>=400 else None)
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    assert page.goto(base+p,wait_until='networkidle').status==200,p
+    assert page.locator('h1').count()==1 and page.locator('main').count()==1,p
+    assert page.locator('nav a[aria-current=page]').count()==1,p
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(p,viewport)
+    assert page.locator('link[rel=canonical]').get_attribute('href')=='https://fabianvroom.org'+p,p
+    page.keyboard.press('Tab')
+    assert page.evaluate("document.activeElement.getAttribute('href')")== '#inhoud'
+    page.keyboard.press('Enter')
+    assert page.evaluate('document.activeElement.id')=='inhoud'
+    if p=='/fromu/':
+     page.locator('footer').scroll_into_view_if_needed()
+     for img in page.locator('.cover').all(): img.scroll_into_view_if_needed();img.evaluate('e=>e.decode()')
+     assert page.locator('.cover').count()==4
+    if p in ('/mifamiribuku/','/familiekring/'):
+     assert page.locator('main a.btn').get_attribute('href')==({'/mifamiribuku/':'https://mifamiribuku.fabianvroom.org','/familiekring/':'https://familiekring-productie.fvroom.workers.dev'}[p])
+    assert not (outbound or failures or errors),(outbound,failures,errors)
+    if p=='/' and viewport in (360,1440):
+     page.evaluate('document.activeElement.blur();window.scrollTo(0,0)')
+     page.screenshot(path=f'/tmp/fv2-{viewport}.png',full_page=True)
+    axe_path=os.environ.get('AXE_PATH')
+    if axe_path:
+     page.evaluate(Path(axe_path).read_text())
+     result=page.evaluate("async ()=>await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+     assert not result['violations'], [(v['id'],[n['target'] for n in v['nodes']]) for v in result['violations']]
+    rows.append({'viewport':viewport,'route':p,'axe':bool(axe_path),'ok':True});page.close()
+   context.close()
+  br.close()
+ print(json.dumps(rows,ensure_ascii=False))
+finally:srv.terminate();srv.wait()

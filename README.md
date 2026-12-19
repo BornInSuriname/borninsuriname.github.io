@@ -1,28 +1,20 @@
-# Persoonlijk portfolio – Fabian Vroom
+# Fabian Vroom — persoonlijk platform 2.0
 
-Deze repository bevat de broncode van de persoonlijke website van Fabian Vroom.
+Zeven statische routes voor het persoonlijke platform. Geen tracking, client-JavaScript, externe lettertypen, contactdatabase of privéfamiliegegevens. De twee familiepagina's verwijzen naar hun gescheiden diensten; het besloten platform is geen deel van deze repository.
 
-**Website:** https://borninsuriname.github.io/
+## Bouwen en testen
 
-## Inhoud
+`python3 scripts/build-platform.py` genereert de pagina's, sitemap en robots.txt. `python3 -m http.server 8768` serveert de site lokaal. Alle pagina's werken zonder JavaScript. Lokale kwaliteitscontrole: `python3 scripts/check-platform.py` (Python Playwright en Chromium).
 
-Het portfolio biedt een overzicht van:
+De huidige GitHub Pages-site is beschikbaar via https://borninsuriname.github.io/. De releasebranch is geen domeinpublicatie. `fabianvroom.org` en `www` sturen op het gecontroleerde uitgangspunt nog naar het openbare familiearchief. De DNS-zone gebruikt Name.com. Raadpleeg de verantwoordelijke voor het domein vóór een omschakeling. Behoud de afzonderlijke familiearchiefhost, mail- en verificatierecords. Herstel bij problemen de oorspronkelijke DNS-/forwardingconfiguratie en, als de GitHub Pages-bron is gewijzigd, het oude websitecommit.
 
-- maatschappelijke betrokkenheid in Amsterdam Zuidoost;
-- praktische digitale projecten, AI en automatisering;
-- cultuur, creativiteit en het muziekproject FROMU;
-- openbaar beschikbare repositories.
+## Bronnen en behoud
 
-De twee verkiezingscampagneprojecten uit 2026 worden duidelijk aangeduid als historische projecten.
+- Officiële kanalen: [Spotify](https://open.spotify.com/artist/5mSbaJEE18XgHTsqCXowx8), [YouTube](https://www.youtube.com/@iamfabianvroom), [TikTok](https://www.tiktok.com/@iamfromu).
+- Releasegegevens en bijbehorende coverbeelden: publieke Spotify-releasepagina's van FROMU. Videolinks komen uit de openbare kanaalvideo's van FROMU.
+- Bestuurlijk: Gemeente Amsterdam en BIJ1 Amsterdam. Het historische campagneproject blijft op zijn oorspronkelijke GitHub Pages-adres bereikbaar. De bestaande campagnealias in deze repository blijft ongewijzigd.
+- Herstelpunt vóór 2.0: `b6c546be8c2727e0e5711342d749ed9e6b3d1b9a`.
 
-## Techniek en toegankelijkheid
+## Familiekring-domein
 
-De startpagina is een statisch HTML-bestand (`index.html`) met ingebouwde CSS. Er zijn geen accountregistratie, trackingcode of externe scripts nodig voor de startpagina. De pagina ondersteunt kleinere schermen, toetsenbordnavigatie en een instelling voor minder beweging.
-
-## Publiceren
-
-Wijzigingen aan `index.html` zijn pas publiek zichtbaar wanneer GitHub Pages de juiste branch en map publiceert. Controleer dit onder **Settings → Pages**. Deze repository bevat ook een oudere map met campagnemateriaal; die is bij de portfolio-update niet verwijderd.
-
-## Contact
-
-Via het openbare GitHub-profiel: https://github.com/BornInSuriname
+Gebruik voorlopig de geverifieerde workers.dev-inlogomgeving. WebAuthn-passkeys, browsersessies en lokale, versleutelde toegang zijn aan de bestaande origin gebonden. Neem geen bestaand account, activeringslink of sleutel over via DNS alleen. Houd de oude origin actief en zet de nieuwe route pas om nadat persoonlijke aanmelding, een onafhankelijk herstelpad en vrijgegeven toegang op Android aantoonbaar zijn getest.
